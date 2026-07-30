@@ -14,6 +14,7 @@
 @section('content')
 <div class="max-w-2xl">
     <form action="{{ route('projects.tasks.store', $project) }}" method="POST"
+          enctype="multipart/form-data"
           class="bg-white rounded-2xl border border-[#ECECE9] p-6 space-y-5">
         @csrf
 
@@ -80,6 +81,28 @@
                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
             </div>
+        </div>
+
+        {{-- Lampiran --}}
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                Lampiran
+                <span class="text-gray-400 font-normal">
+                    (opsional · jpg, png, pdf, doc, docx · maks 2MB)
+                </span>
+            </label>
+            <input type="file" name="attachments[]" multiple
+                   accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+                   class="w-full text-sm text-gray-500
+                          file:mr-3 file:py-2 file:px-4
+                          file:rounded-xl file:border-0
+                          file:text-sm file:font-semibold
+                          file:bg-blue-100 file:text-blue-600
+                          hover:file:bg-blue-50
+                          transition-colors cursor-pointer">
+            @error('attachments.*')
+                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
         {{-- Tombol --}}

@@ -14,8 +14,36 @@
 @endsection
 
 @section('content')
-<div class="max-w-2xl">
+<div class="max-w-2xl space-y-5">
+
+    {{-- Lampiran yang sudah ada --}}
+    @if($task->attachments->isNotEmpty())
+        <div class="bg-white rounded-2xl border border-[#ECECE9] p-6">
+            <h2 class="text-sm font-semibold text-gray-700 mb-3">Lampiran</h2>
+            <ul class="space-y-2">
+                @foreach($task->attachments as $attachment)
+                    <li class="flex items-center justify-between gap-3 bg-[#FAFAF8]
+                               border border-[#ECECE9] rounded-xl px-3.5 py-2.5">
+                        <a href="{{ Storage::url($attachment->file_path) }}" target="_blank"
+                           class="text-sm text-gray-700 hover:text-blue-600 truncate">
+                            {{ $attachment->original_name }}
+                        </a>
+                        <form action="{{ route('attachments.destroy', $attachment) }}" method="POST"
+                              onsubmit="return confirm('Hapus lampiran ini?')">
+                            @csrf @method('DELETE')
+                            <button type="submit"
+                                    class="text-xs text-gray-400 hover:text-red-600 px-2.5 py-1 rounded-lg transition-colors">
+                                Hapus
+                            </button>
+                        </form>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <form action="{{ route('projects.tasks.update', [$project, $task]) }}" method="POST"
+          enctype="multipart/form-data"
           class="bg-white rounded-2xl border border-[#ECECE9] p-6 space-y-5">
         @csrf
         @method('PUT')
@@ -82,6 +110,28 @@
                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
             </div>
+        </div>
+
+        {{-- Tambah Lampiran --}}
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                Tambah Lampiran
+                <span class="text-gray-400 font-normal">
+                    (opsional · jpg, png, pdf, doc, docx · maks 2MB)
+                </span>
+            </label>
+            <input type="file" name="attachments[]" multiple
+                   accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+                   class="w-full text-sm text-gray-500
+                          file:mr-3 file:py-2 file:px-4
+                          file:rounded-xl file:border-0
+                          file:text-sm file:font-semibold
+                          file:bg-blue-100 file:text-blue-600
+                          hover:file:bg-blue-50
+                          transition-colors cursor-pointer">
+            @error('attachments.*')
+                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
         {{-- Tombol --}}

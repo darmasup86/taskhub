@@ -26,13 +26,15 @@ class TaskController extends Controller
         abort_if($project->user_id !== auth()->id(), 403);
 
         $validated = $request->validate([
-            'title'       => 'required|string|min:3|max:255',
-            'description' => 'nullable|string',
-            'priority'    => 'required|in:low,medium,high',
-            'due_date'    => 'nullable|date|after_or_equal:today',
+            'title'         => 'required|string|min:3|max:255',
+            'description'   => 'nullable|string',
+            'priority'      => 'required|in:low,medium,high',
+            'due_date'      => 'nullable|date|after_or_equal:today',
+            'attachments'   => 'nullable|array',
+            'attachments.*' => 'file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
         ]);
 
-        $project->tasks()->create([
+        $task = $project->tasks()->create([
             'user_id'      => auth()->id(),
             'title'        => $validated['title'],
             'description'  => $validated['description'] ?? null,
@@ -40,6 +42,8 @@ class TaskController extends Controller
             'due_date'     => $validated['due_date'] ?? null,
             'is_completed' => false,
         ]);
+
+        $this->storeAttachments($request, $task);
 
         return redirect()->route('projects.show', $project)
             ->with('success', 'Tugas berhasil ditambahkan!');
@@ -63,13 +67,22 @@ class TaskController extends Controller
         abort_if($task->user_id !== auth()->id(), 403);
 
         $validated = $request->validate([
-            'title'       => 'required|string|min:3|max:255',
-            'description' => 'nullable|string',
-            'priority'    => 'required|in:low,medium,high',
-            'due_date'    => 'nullable|date',
+            'title'         => 'required|string|min:3|max:255',
+            'description'   => 'nullable|string',
+            'priority'      => 'required|in:low,medium,high',
+            'due_date'      => 'nullable|date',
+            'attachments'   => 'nullable|array',
+            'attachments.*' => 'file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
         ]);
 
-        $task->update($validated);
+        $task->update([
+            'title'       => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'priority'    => $validated['priority'],
+            'due_date'    => $validated['due_date'] ?? null,
+        ]);
+
+        $this->storeAttachments($request, $task);
 
         return redirect()->route('projects.show', $project)
             ->with('success', 'Tugas berhasil diperbarui!');
@@ -102,5 +115,23 @@ class TaskController extends Controller
             : 'Tugas dibuka kembali.';
 
         return back()->with('success', $msg);
+    }
+
+    private function storeAttachments(Request $request, Task $task): void
+    {
+        if (! $request->hasFile('attachments')) {
+            return;
+        }
+
+        foreach ($request->file('attachments') as $file) {
+            $path = $file->store('attachments', 'public');
+
+            $task->attachments()->create([
+                'file_path'     => $path,
+                'original_name' => $file->getClientOriginalName(),
+                'mime_type'     => $file->getMimeType(),
+                'file_size'     => $file->getSize(),
+            ]);
+        }
     }
 }

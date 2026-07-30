@@ -31,6 +31,12 @@ class Task extends Model
         return $this->belongsTo(User::class);
     }
 
+    // Task punya BANYAK lampiran
+    public function attachments()
+    {
+        return $this->hasMany(TaskAttachment::class);
+    }
+
     public function isOverdue(): bool
     {
         return ! $this->is_completed
